@@ -92,10 +92,14 @@ class FarmCrop(models.Model):
         help_text="Coverage level for selected crop insurance product.")
     sco_use = models.BooleanField(
         default=False, verbose_name="add SCO option?",
-        help_text="Add Supplemental coverage option to bring coverage level to 86%?")
+        help_text="Add Supplemental coverage option to bring coverage level to 90%?")
     eco_level = models.FloatField(
         null=True, blank=True, choices=COVERAGE_LEVELS_ECO,
         verbose_name="ECO level", help_text="Enhanced coverage level")
+    eco_use = models.BooleanField(
+        default=False, verbose_name="add ECO option?",
+        help_text="Add Enhanced coverage option to bring coverage level to 95%?")
+
     prot_factor = models.FloatField(
         default=1,
         validators=[
@@ -211,6 +215,7 @@ class FarmCrop(models.Model):
         ct, bcl, pt = self.coverage_type, self.base_coverage_level, self.product_type
         farm, county, sco = ins_list['Farm'], ins_list['County'], ins_list['SCO']
         ecolvl, eco = self.eco_level, ins_list['ECO']
+
         covtype, basearray = (('County', county * self.prot_factor) if ct == 0 else
                               ('Farm', farm) if ct == 1 else (None, None))
         farm0 = farm[..., 0, 0]  # just used to size zero arrays
