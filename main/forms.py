@@ -148,14 +148,14 @@ class FarmCropUpdateForm(ModelForm):
                      'ya', 'yc', 'ye', 'appr_yield'),
             Fieldset('Crop Insurance Choices',
                      'coverage_type', 'product_type', 'base_coverage_level', 'sco_use',
-                     'eco_level', Field('prot_factor', css_class="percent")),
+                     'eco_use', Field('prot_factor', css_class="percent")),
         )
 
     class Meta:
         model = FarmCrop
         fields = '''planted_acres ins_practice rate_yield adj_yield appr_yield
         ql ta ya yc ye subcounty coverage_type product_type base_coverage_level
-        sco_use eco_level prot_factor'''.split()
+        sco_use eco_use prot_factor'''.split()
         widgets = {
             'planted_acres': forms.NumberInput(
                 attrs={'step': 100, 'min': 0, 'max': 100000}),
