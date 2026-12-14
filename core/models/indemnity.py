@@ -13,7 +13,6 @@ class Indemnity():
     """
     PRICE_CAP_FACTOR = 2
     LOSS_LIMIT_FACTOR = 0.18
-    SCO_TOP_LEVEL = 86
 
     def __init__(self, appryield=165, projected_price=5.5, harvest_futures_price=5.25,
                  rma_cty_expected_yield=None, farm_expected_yield=210,
@@ -28,7 +27,7 @@ class Indemnity():
         # The sensitized current futures harvest price or RMA final price for the crop
         # scalar or 1d array
         self.harvest_futures_price = harvest_futures_price
-        # The RMA county expected yield
+        # The sensitized RMA county expected yield
         self.rma_cty_expected_yield = rma_cty_expected_yield
         # The sensitized farm expected yield
         # scalar or 1d array
@@ -41,7 +40,13 @@ class Indemnity():
         # Coverage levels for county area
         self.cover_area = array(range(70, 91, 5))
         # Coverage levels for ECO
-        self.cover_eco = array([90, 95])
+        self.cover_eco = None
+        self.sco_top_level = None
+
+        # Coverage levels for ECO
+        # Note: Indemnities for coverage level 93 are ignored because beginning in 2027 we only have
+        # the level 95 for ECO.  Using 93 prevents division by zero because sco_top_level is 90 in
+        # that case.
         self.indemnity_ent = None
         self.indemnity_area = None
         self.indemnity_sco = None
@@ -53,7 +58,10 @@ class Indemnity():
     # -----------
     # MAIN METHOD
     # -----------
-    def compute_indems(self):
+    def compute_indems(self, crop_year=2026):
+        self.sco_top_level = 90 if crop_year >= 2027 else 86
+        self.cover_eco = array([93, 95]) if crop_year >= 2027 else array([90, 95])
+
         indemnity_ent = self.harvest_indemnity_pmt_per_acre().round(2)
         indemnity_area = self.harvest_indemnity_pmt_per_acre_area().round(2)
         indemnity_sco = self.harvest_indemnity_pmt_per_acre_opt(self.cover).round(2)
@@ -355,7 +363,7 @@ class Indemnity():
             if self.rma_cty_expected_yield is None:
                 return zeros((len(cov), 3))
             is_eco = len(cov) == 2
-            sco_top_level = Indemnity.SCO_TOP_LEVEL/100
+            sco_top_level = self.sco_top_level/100
             lvl = cov/100 if is_eco else ones(len(cov)) * sco_top_level
             diff = (cov/100 - sco_top_level if is_eco
                     else sco_top_level - cov/100)
@@ -365,7 +373,7 @@ class Indemnity():
             if self.rma_cty_expected_yield is None:
                 return zeros(self.np, self.ny, (len(cov), 3))
             is_eco = len(cov) == 2
-            sco_top_level = Indemnity.SCO_TOP_LEVEL/100
+            sco_top_level = self.sco_top_level/100
             lvl = cov/100 if is_eco else ones(len(cov)) * sco_top_level
             diff = (cov/100 - sco_top_level if is_eco
                     else sco_top_level - cov/100)

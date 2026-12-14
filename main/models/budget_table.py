@@ -882,10 +882,11 @@ class KeyData(object):
         """
         Show crop insurance selections for each crop and costs in ($000) with total
         """
+        before2027 = self.farm_year.crop_year < 2027
         base_policies = [
             (fc.coverage_type, fc.product_type, fc.base_coverage_level)
             for fc in self.farm_crops]
-        options = [(fc.sco_use, fc.eco_level) for fc in self.farm_crops]
+        options = [(fc.sco_use, fc.eco_level, fc.eco_use) for fc in self.farm_crops]
         ci_info = self.ci_info
         baselabels = []
         scolabels = []
@@ -901,9 +902,10 @@ class KeyData(object):
             baselvl = 'None' if cl is None else f'{cl:.0%}'
             baselabels.append('None' if ct is None or pt is None or cl is None
                               else f'{ctname} {ptname} {baselvl}')
-            scolabels.append('SCO 86%' if options[i][0] else 'No SCO')
+            scolabels.append(('SCO 86%' if before2027 else 'SCO 90%') if options[i][0] else 'No SCO')
             ecolabels.append(f'ECO {options[i][1]:.0%}'
-                             if options[i][1] is not None else 'No ECO')
+                             if before2027 and options[i][1] is not None
+                             and options[i][2] else 'ECO 95%' if options[i][2] else 'No ECO')
             acres = self.farm_crops[i].planted_acres
             if ci is not None:
                 basecost += ci['base'] * acres

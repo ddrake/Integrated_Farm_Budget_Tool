@@ -17,8 +17,10 @@ class Premium:
         self.load_lookups()
         self.cover = array([x/100 for x in range(50, 86, 5)])  # coverage levels
         self.arc_cover = array([x/100 for x in range(70, 91, 5)])  # arc coverage levels
-        self.sco_top_level = 0.86
-        self.eco_cover = array([x/100 for x in [90, 95]])
+        self.sco_top_level = 0.90  # previously 0.86
+        self.eco_cover = .95
+        # There used to be two ECO levels
+        # self.eco_cover = array([x/100 for x in [90, 95]])
 
         # User inputs
         # -----------
@@ -602,13 +604,13 @@ class Premium:
     # ------------
     def compute_prems_eco(self):
         """ Compute all ECO premiums """
-        # Note: these don't match the UI tool because it applies the revenue subsidy
-        # to all products, instead of using the higher yield subsidy for YP.
-        rate = np.array([self.ecorp_base_rate, self.ecorphpe_base_rate,
-                         self.ecoyp_base_rate])
+        rate = np.array([self.ecorp_base_rate[0], self.ecorphpe_base_rate[0],
+                         self.ecoyp_base_rate[0]])
         subsidy = np.array([self.subsidy_er, self.subsidy_er, self.subsidy_ey])
-        self.prem_eco = ((self.eco_cover - self.sco_top_level).reshape(2, 1) *
-                         self.aliab * rate.T * (1 - subsidy)).round(2)
+
+        # preseve the 2 levels by 3 products structure expected in FarmCrop.get_selected_ins_items
+        self.prem_eco = np.array([[1000, 1000, 1000], ((self.eco_cover - self.sco_top_level) *
+                         self.aliab * rate * (1 - subsidy)).round(2)])
         return self.prem_eco
 
     def make_aliab(self):

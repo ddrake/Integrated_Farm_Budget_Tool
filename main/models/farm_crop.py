@@ -30,6 +30,8 @@ class FarmCrop(models.Model):
     COVERAGE_LEVELS = [
         (.5, '50%'), (.55, '55%'), (.6, '60%'), (.65, '65%'),
         (.7, '70%'), (.75, '75%'), (.8, '80%'), (.85, '85%'), (.9, '90%'), ]
+
+    # Keep this, even though from 2027 on, there is only one ECO level (0.95)
     COVERAGE_LEVELS_ECO = [(.9, '90%'), (.95, '95%'), ]
 
     @staticmethod
@@ -216,6 +218,12 @@ class FarmCrop(models.Model):
         farm, county, sco = ins_list['Farm'], ins_list['County'], ins_list['SCO']
         ecolvl, eco = self.eco_level, ins_list['ECO']
 
+        # Handle change in 2026 farm bill
+        if self.farm_year.crop_year >= 2027:
+            ecolvl = 0.95 if self.eco_use else None
+        elif not self.eco_use:
+            ecolvl = None
+
         covtype, basearray = (('County', county * self.prot_factor) if ct == 0 else
                               ('Farm', farm) if ct == 1 else (None, None))
         farm0 = farm[..., 0, 0]  # just used to size zero arrays
@@ -246,6 +254,7 @@ class FarmCrop(models.Model):
                 other_crop.product_type = self.product_type
                 other_crop.base_coverage_level = self.base_coverage_level
                 other_crop.sco_use = self.sco_use
+                other_crop.eco_use = self.eco_use
                 other_crop.eco_level = self.eco_level
                 other_crop.prot_factor = self.prot_factor
                 other_crop.save(change_related=True)
@@ -412,7 +421,7 @@ class FarmCrop(models.Model):
             # sensitized yields (scalars or 1d arrays)
             farm_expected_yield=self.sens_farm_expected_yield(yf),
             cty_expected_yield=data['cy'][0])
-        indems = indem.compute_indems()
+        indems = indem.compute_indems(crop_year=self.farm_year.crop_year)
         names = 'Farm County SCO ECO'.split()
         return {key: None if ar is None else ar
                 for key, ar in zip(names, indems)}
@@ -749,7 +758,7 @@ class FarmCrop(models.Model):
         change_related = kwargs.pop('change_related', None)
         if (change_related is None and no_check is None and
             any_changed(self, 'coverage_type', 'product_type',
-                        'base_coverage_level', 'sco_use', 'eco_level',
+                        'base_coverage_level', 'sco_use', 'eco_level', 'eco_use',
                         'prot_factor')):
             self.update_related_crop_ins_settings()
         super().save(*args, **kwargs)
