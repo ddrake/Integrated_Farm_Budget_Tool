@@ -25,7 +25,7 @@
 <script>
  (() => {
      document.addEventListener('DOMContentLoaded', () => {
-        const old_farm_year = '{{farmcrop.old_farm_year}}';
+        const old_farm_year = {{farmcrop.old_farm_year|lower}};
         let covLevel = document.getElementById("base_coverage_level");
         let origval = "{{ farmcrop.base_coverage_level }}";
         let covType = document.getElementById("coverage_type")
@@ -33,9 +33,7 @@
         scaleUpPercents();
         updateBaseCoverageLevels(val); 
         covLevel.value = origval;
-        if (old_farm_year === 'True') {
-           lockAllInputs(true);
-        }
+        lockAllInputs(true, old_farm_year);
     });
     document
       .getElementById("coverage_type")
@@ -61,7 +59,8 @@
         })
     });
     form.addEventListener("submit", (e) => {
-       lockAllInputs(false);
+       const old_farm_year = {{farmcrop.old_farm_year|lower}};
+       lockAllInputs(false, old_farm_year);
     });
 
   })();
