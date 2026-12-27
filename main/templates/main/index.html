@@ -71,7 +71,10 @@
 
       // email 
       const contactinfo = document.createTextNode('Kelley Drake at kdrak' + 'e@' + 'ifbt.' + 'farm')
-      document.querySelector('#contact').appendChild(contactinfo)
+      const ct = document.querySelector('#contact')
+      if (ct) {
+        ct.appendChild(contactinfo)
+      }
     });
   })();
 </script>
