@@ -40,7 +40,7 @@ WITH newfarmyear (
   land_repairs, eligible_persons_for_cap, state_id, user_id,
   is_model_run_date_manual, other_nongrain_expense,
   other_nongrain_income, manual_model_run_date,
-  basis_increment, est_sequest_frac, first_date
+  basis_increment, first_date
 ) AS (
   VALUES
   {self.get_fy_vals()}
@@ -55,7 +55,7 @@ insertedfarmyear (
   land_repairs, eligible_persons_for_cap, state_id, user_id,
   is_model_run_date_manual, other_nongrain_expense,
   other_nongrain_income, manual_model_run_date,
-  basis_increment, est_sequest_frac, first_date)
+  basis_increment, first_date)
   SELECT
   farm_name, county_code, crop_year, cropland_acres_owned,
   variable_rented_acres, cash_rented_acres, var_rent_cap_floor_frac,
@@ -63,7 +63,7 @@ insertedfarmyear (
   land_repairs, eligible_persons_for_cap, state_id, user_id,
   is_model_run_date_manual, other_nongrain_expense,
   other_nongrain_income, manual_model_run_date,
-  basis_increment, est_sequest_frac, first_date
+  basis_increment, first_date
   FROM newfarmyear
   RETURNING id as farm_year_id
 ),
@@ -157,7 +157,7 @@ insertedfarmcrops (
   INSERT INTO public.main_farmcrop(
   market_crop_id, farm_year_id, planted_acres, appr_yield, adj_yield,
   rate_yield, ql, ta, ya, ye, yc, subcounty, coverage_type,
-  product_type, base_coverage_level, sco_use, eco_use
+  product_type, base_coverage_level, sco_use, eco_use,
   eco_level, prot_factor, ins_practice, ins_practices,
   farm_crop_type_id, ins_crop_type_id,
   cty_yield_final, harv_price_disc_end,
@@ -167,7 +167,7 @@ insertedfarmcrops (
   imc.market_crop_id, imc.farm_year_id, n4.planted_acres, n4.appr_yield,
   n4.adj_yield, n4.rate_yield, n4.ql, n4.ta, n4.ya, n4.yc, n4.ye, n4.subcounty,
   n4.coverage_type::smallint, n4.product_type::smallint,
-  n4.base_coverage_level::double precision, n4.sco_use, n4.eco_use
+  n4.base_coverage_level::double precision, n4.sco_use, n4.eco_use,
   n4.eco_level::double precision, n4.prot_factor, n4.ins_practice,
   n4.ins_practices::smallint[], n4.farm_crop_type_id, n4.ins_crop_type_id,
   n4.cty_yield_final::date, n4.harv_price_disc_end::date,
@@ -289,7 +289,7 @@ def get_fy_dict(fy, user_id):
             fy.eligible_persons_for_cap, fy.state_id, user_id,
             bstr(fy.is_model_run_date_manual), fy.other_nongrain_expense,
             fy.other_nongrain_income, dstr(fy.manual_model_run_date),
-            fy.basis_increment, fy.est_sequest_frac(), dstr(fy.first_date)
+            fy.basis_increment, dstr(fy.first_date)
         ],
         'fsa_crops': []
     }
