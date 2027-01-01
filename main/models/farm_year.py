@@ -239,7 +239,9 @@ class FarmYear(models.Model):
         total_pmt = np.minimum(self.fsa_pmt_cap_per_principal() *
                                self.eligible_persons_for_cap,
                                total * (1 - self.est_sequest_frac())).round()
-        return total_pmt / self.total_farm_acres() if is_per_acre else total_pmt
+        total_acres = self.total_farm_acres()
+        return (total_pmt / total_acres if is_per_acre and total_acres > 0 else
+                total_pmt if not is_per_acre else util.zero_like(total_pmt))
 
     # -----------------------
     # Expense-related methods
