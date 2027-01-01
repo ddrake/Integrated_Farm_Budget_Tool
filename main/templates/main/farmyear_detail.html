@@ -34,8 +34,16 @@
     <dt>Variable rent cap/floor</dt>
     <dd class="text-right">{{farmyear.var_rent_cap_floor_frac|pct}}</dd>
     <dt>&nbsp;</dt><dd></dd>
+    {% if farmyear.total_farm_acres != farmyear.total_fs_planted_acres %}
+    <dt class="italic">Total Farmed Acres
+      <p class="text-red-800 text-xs">Note: Total Farmed Acres should normally match FullSeason Planted Acres</p>
+    </dt>
+    <dd class="text-right">{{farmyear.total_farm_acres|floatformat:"g"}}
+    </dd>
+    {% else %}
     <dt class="italic">Total Farmed Acres</dt>
     <dd class="text-right">{{farmyear.total_farm_acres|floatformat:"g"}}</dd>
+    {% endif %}
     <dt>&nbsp;</dt><dd></dd>
     <dt class="italic">Full Season Planted Acres</dt>
     <dd class="text-right">{{farmyear.total_fs_planted_acres|floatformat:"g"}}</dd>
